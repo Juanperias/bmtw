@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs, path::PathBuf};
+use std::{collections::HashMap, fs, path::Path};
 
 use serde::{Deserialize, Serialize};
 
@@ -11,12 +11,12 @@ max_charge = 80
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Config {
     #[serde(flatten)]
-    battery: HashMap<String, Battery>,
+    pub batteries: HashMap<String, Battery>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Battery {
-    max_charge: u8,
+    pub max_charge: u8,
 }
 
 pub fn load_start_config() -> Result<Config, BmtwError> {
@@ -38,7 +38,7 @@ pub fn load_start_config() -> Result<Config, BmtwError> {
     Ok(config)
 }
 
-fn write_default_config(path: &PathBuf) -> Result<(), BmtwError> {
+fn write_default_config(path: &Path) -> Result<(), BmtwError> {
     if let Some(parent) = path.parent()
         && !path.exists()
     {

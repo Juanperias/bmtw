@@ -19,6 +19,6 @@ pub enum BmtwError {
     #[error("max_charge must be between 1 and 100, got {0}")]
     InvalidMaxCharge(u8),
 
-    #[error("failed to write threshold to {path}: {source}")]
-    WriteThreshold { path: PathBuf, source: io::Error },
+    #[error("invalid action in {0}")]
+    InvalidAction(PathBuf),
 }
