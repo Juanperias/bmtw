@@ -1,21 +1,66 @@
-use std::fmt::Debug;
-
-use tracing::{debug, error, info};
+use tracing::info;
 use tracing_subscriber::EnvFilter;
 
 use crate::{battery::Battery, config::load_start_config, error::BmtwError};
+use clap::{Parser, ValueEnum};
 
 mod battery;
 mod config;
 mod error;
 
+#[derive(Parser)]
+pub enum Cli {
+    Load,
+
+    Set {
+        key: BatteryKey,
+        value: u8,
+        #[arg(long, short)]
+        bat: String, // TODO: make this optional, if None use default battery
+    },
+
+    Get {
+        key: BatteryKey,
+
+        #[arg(long, short)]
+        bat: String, // Same todo
+    },
+}
+
+#[derive(Clone, Debug, ValueEnum)]
+pub enum BatteryKey {
+    MaxCharge,
+}
+
 fn main() -> Result<(), BmtwError> {
+    let cli = Cli::parse();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
 
+    match cli {
+        Cli::Load => load()?,
+        Cli::Set { key, value, bat } => {
+            let battery = Battery::new(bat)?;
+
+            match key {
+                BatteryKey::MaxCharge => {
+                    battery.charge_control_end_threshold(value)?;
+                }
+            }
+        }
+        Cli::Get { key, bat } => {
+            println!("{:?}", key);
+        }
+    }
+
+    Ok(())
+}
+
+pub fn load() -> Result<(), BmtwError> {
     let conf = load_start_config()?;
 
     for (bat_name, bat_conf) in conf.batteries {
