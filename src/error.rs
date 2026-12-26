@@ -1,5 +1,7 @@
 use std::io;
+use std::num::ParseIntError;
 use std::path::PathBuf;
+use std::str::Utf8Error;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -21,4 +23,10 @@ pub enum BmtwError {
 
     #[error("invalid action in {0}")]
     InvalidAction(PathBuf),
+
+    #[error("Utf8 Error: {0}")]
+    Utf8Error(#[from] Utf8Error),
+
+    #[error("Parse Int Error: {0}")]
+    ParseIntError(#[from] ParseIntError),
 }

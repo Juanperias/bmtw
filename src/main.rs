@@ -53,7 +53,13 @@ fn main() -> Result<(), BmtwError> {
             }
         }
         Cli::Get { key, bat } => {
-            println!("{:?}", key);
+            let battery = Battery::new(bat)?;
+
+            match key {
+                BatteryKey::MaxCharge => {
+                    println!("{}", battery.get_charge_control_end_threshold()?);
+                }
+            }
         }
     }
 
