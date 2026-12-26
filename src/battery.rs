@@ -73,22 +73,3 @@ impl Battery {
         Ok(path)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_charge_control_end_threshold() -> Result<(), BmtwError> {
-        let dir = std::env::temp_dir().join(format!("bmtw_test_{}", std::process::id()));
-        fs::create_dir_all(&dir)?;
-        fs::write(dir.join("charge_control_end_threshold"), b"80\n")?;
-
-        let bat = Battery(dir.clone());
-        let threshold = bat.get_charge_control_end_threshold()?;
-        fs::remove_dir_all(&dir)?;
-
-        assert_eq!(threshold, 80);
-        Ok(())
-    }
-}

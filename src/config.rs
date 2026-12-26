@@ -1,5 +1,6 @@
 use std::{collections::HashMap, fs, path::Path};
 
+use chrono::Weekday;
 use serde::{Deserialize, Serialize};
 use tracing::{debug, error, info, warn};
 
@@ -12,12 +13,24 @@ max_charge = 80
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Config {
     #[serde(flatten)]
-    pub batteries: HashMap<String, Battery>,
+    pub batteries: HashMap<String, BatteryConfig>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Battery {
+pub struct BatteryConfig {
     pub max_charge: u8,
+    #[serde(default)]
+    pub special_days: Vec<Weekday>,
+    pub special_day_max_charge: Option<u8>,
+}
+
+impl BatteryConfig {
+    pub fn effective_max_charge(&self, today: Weekday) -> u8 {
+        match self.special_day_max_charge {
+            Some(special) if self.special_days.contains(&today) => special,
+            _ => self.max_charge,
+        }
+    }
 }
 
 pub fn load_start_config() -> Result<Config, BmtwError> {

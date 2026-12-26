@@ -1,3 +1,4 @@
+use chrono::{Datelike, Local};
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
@@ -68,17 +69,20 @@ fn main() -> Result<(), BmtwError> {
 
 pub fn load() -> Result<(), BmtwError> {
     let conf = load_start_config()?;
+    let today = Local::now().weekday();
 
     for (bat_name, bat_conf) in conf.batteries {
+        let max_charge = bat_conf.effective_max_charge(today);
+
         info!(
             battery = %bat_name,
-            max_charge = bat_conf.max_charge,
+            max_charge,
             "applying battery configuration"
         );
 
         let bat = Battery::new(bat_name)?;
 
-        bat.charge_control_end_threshold(bat_conf.max_charge)?;
+        bat.charge_control_end_threshold(max_charge)?;
     }
 
     Ok(())
