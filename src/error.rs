@@ -18,6 +18,9 @@ pub enum BmtwError {
     #[error("invalid battery name: {0}")]
     InvalidBattery(String),
 
+    #[error("no default battery found")]
+    NoDefaultBatteryFound,
+
     #[error("max_charge must be between 1 and 100, got {0}")]
     InvalidMaxCharge(u8),
 

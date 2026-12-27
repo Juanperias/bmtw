@@ -1,5 +1,5 @@
 use chrono::{Datelike, Local};
-use tracing::info;
+use tracing::{error, info};
 use tracing_subscriber::EnvFilter;
 
 use crate::{battery::Battery, config::load_start_config, error::BmtwError};
@@ -17,20 +17,21 @@ pub enum Cli {
         key: BatteryKey,
         value: u8,
         #[arg(long, short)]
-        bat: String, // TODO: make this optional, if None use default battery
+        bat: Option<String>,
     },
 
     Get {
         key: BatteryKey,
 
         #[arg(long, short)]
-        bat: String, // Same todo
+        bat: Option<String>,
     },
 }
 
 #[derive(Clone, Debug, ValueEnum)]
 pub enum BatteryKey {
     MaxCharge,
+    Level,
 }
 
 fn main() -> Result<(), BmtwError> {
@@ -45,20 +46,26 @@ fn main() -> Result<(), BmtwError> {
     match cli {
         Cli::Load => load()?,
         Cli::Set { key, value, bat } => {
-            let battery = Battery::new(bat)?;
+            let battery = bat.map_or_else(Battery::default_battery, Battery::new)?;
 
             match key {
                 BatteryKey::MaxCharge => {
                     battery.charge_control_end_threshold(value)?;
                 }
+                key => {
+                    error!("Battery property {:?} is not writable", key);
+                }
             }
         }
         Cli::Get { key, bat } => {
-            let battery = Battery::new(bat)?;
+            let battery = bat.map_or_else(Battery::default_battery, Battery::new)?;
 
             match key {
                 BatteryKey::MaxCharge => {
-                    println!("{}", battery.get_charge_control_end_threshold()?);
+                    println!("{}%", battery.get_charge_control_end_threshold()?);
+                }
+                BatteryKey::Level => {
+                    println!("{}%", battery.get_capacity()?);
                 }
             }
         }
