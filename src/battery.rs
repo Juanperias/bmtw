@@ -47,6 +47,13 @@ impl Battery {
         sysfs_read_u8(&self.capacity_path()?)
     }
 
+    pub fn get_model_name(&self) -> Result<String, BmtwError> {
+        let base = self.0.join("model_name");
+        let model_name = fs::read_to_string(base)?;
+
+        Ok(model_name.trim().to_owned())
+    }
+
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
         sysfs_read_u8(&self.threshold_path()?)
     }

@@ -32,6 +32,7 @@ pub enum Cli {
 pub enum BatteryKey {
     MaxCharge,
     Level,
+    ModelName,
 }
 
 fn main() -> Result<(), BmtwError> {
@@ -66,6 +67,9 @@ fn main() -> Result<(), BmtwError> {
                 }
                 BatteryKey::Level => {
                     println!("{}%", battery.get_capacity()?);
+                }
+                BatteryKey::ModelName => {
+                    println!("{}", battery.get_model_name()?);
                 }
             }
         }
