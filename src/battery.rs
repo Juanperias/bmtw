@@ -44,7 +44,7 @@ impl Battery {
     }
 
     pub fn get_capacity(&self) -> Result<u8, BmtwError> {
-        sysfs_read_u8(&self.capacity_path()?)
+        sysfs_read_u8(&self.0.join("capacity"))
     }
 
     pub fn get_model_name(&self) -> Result<String, BmtwError> {
@@ -76,7 +76,7 @@ impl Battery {
     }
 
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
-        sysfs_read_u8(&self.threshold_path()?)
+        sysfs_read_u8(&self.0.join("charge_control_end_threshold"))
     }
 
     pub fn charge_control_end_threshold(&self, max: u8) -> Result<(), BmtwError> {
@@ -85,41 +85,22 @@ impl Battery {
             return Err(BmtwError::InvalidMaxCharge(max));
         }
 
-        let path = self.threshold_path()?;
+        let path = &self.0.join("charge_control_end_threshold");
 
-        fs::write(&path, format!("{max}\n")).inspect_err(|err| {
+        fs::write(path, format!("{max}\n")).inspect_err(|err| {
             error!(path = %path.display(), max_charge = max, error = %err, "failed to write charge threshold");
         })?;
 
         Ok(())
     }
-
-    #[inline]
-    fn capacity_path(&self) -> Result<PathBuf, BmtwError> {
-        let path = self.0.join("capacity");
-
-        if !path.exists() {
-            error!(path = %path.display(), "capacity file does not exist");
-            return Err(BmtwError::InvalidAction(path));
-        }
-
-        Ok(path)
-    }
-
-    #[inline]
-    fn threshold_path(&self) -> Result<PathBuf, BmtwError> {
-        let path = self.0.join("charge_control_end_threshold");
-
-        if !path.exists() {
-            error!(path = %path.display(), "charge_control_end_threshold file does not exist");
-            return Err(BmtwError::InvalidAction(path));
-        }
-
-        Ok(path)
-    }
 }
 
 fn sysfs_read_string(path: &Path) -> Result<String, BmtwError> {
+    if !path.exists() {
+        error!(path = %path.display(), "sysfs file does not exist");
+        return Err(BmtwError::InvalidAction(path.to_path_buf()));
+    }
+
     let value = fs::read_to_string(path)?.trim().to_owned();
 
     if value.is_empty() {
@@ -130,6 +111,11 @@ fn sysfs_read_string(path: &Path) -> Result<String, BmtwError> {
 }
 
 fn sysfs_read_u8(path: &Path) -> Result<u8, BmtwError> {
+    if !path.exists() {
+        error!(path = %path.display(), "sysfs file does not exist");
+        return Err(BmtwError::InvalidAction(path.to_path_buf()));
+    }
+
     let mut buf = [0_u8; 8];
     let mut file = fs::File::open(&path).inspect_err(|err| {
         error!(path = %path.display(), error = %err, "failed to open charge threshold");
