@@ -18,6 +18,9 @@ pub enum BmtwError {
     #[error("invalid battery name: {0}")]
     InvalidBattery(String),
 
+    #[error("empty battery property")]
+    EmptyProperty,
+
     #[error("no default battery found")]
     NoDefaultBatteryFound,
 

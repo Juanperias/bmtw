@@ -48,33 +48,19 @@ impl Battery {
     }
 
     pub fn get_model_name(&self) -> Result<String, BmtwError> {
-        let base = self.0.join("model_name");
-        let model_name = fs::read_to_string(base)?;
-
-        Ok(model_name.trim().to_owned())
+        sysfs_read_string(&self.0.join("model_name"))
     }
 
     pub fn get_status(&self) -> Result<String, BmtwError> {
-        let base = self.0.join("status");
-        let status = fs::read_to_string(base)?;
-
-        Ok(status.trim().to_owned())
+        sysfs_read_string(&self.0.join("status"))
     }
 
     pub fn get_technology(&self) -> Result<String, BmtwError> {
-        let base = self.0.join("technology");
-
-        let status = fs::read_to_string(base)?;
-
-        Ok(status.trim().to_owned())
+        sysfs_read_string(&self.0.join("technology"))
     }
 
     pub fn get_manufacturer(&self) -> Result<String, BmtwError> {
-        let base = self.0.join("manufacturer");
-
-        let manufacturer = fs::read_to_string(base)?;
-
-        Ok(manufacturer.trim().to_owned())
+        sysfs_read_string(&self.0.join("manufacturer"))
     }
 
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
@@ -119,6 +105,16 @@ impl Battery {
 
         Ok(path)
     }
+}
+
+fn sysfs_read_string(path: &Path) -> Result<String, BmtwError> {
+    let value = fs::read_to_string(path)?.trim().to_owned();
+
+    if value.is_empty() {
+        return Err(BmtwError::EmptyProperty);
+    }
+
+    Ok(value)
 }
 
 fn sysfs_read_u8(path: &Path) -> Result<u8, BmtwError> {
