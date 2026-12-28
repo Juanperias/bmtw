@@ -71,6 +71,10 @@ impl Battery {
         sysfs_read_string(&self.0.join("present"))
     }
 
+    pub fn get_cycle_count(&self) -> Result<u64, BmtwError> {
+        Ok(sysfs_read_string(&self.0.join("cycle_count"))?.parse()?)
+    }
+
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
         sysfs_read_u8(&self.threshold_path()?)
     }
