@@ -69,6 +69,14 @@ impl Battery {
         Ok(status.trim().to_owned())
     }
 
+    pub fn get_manufacturer(&self) -> Result<String, BmtwError> {
+        let base = self.0.join("manufacturer");
+
+        let manufacturer = fs::read_to_string(base)?;
+
+        Ok(manufacturer.trim().to_owned())
+    }
+
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
         sysfs_read_u8(&self.threshold_path()?)
     }
