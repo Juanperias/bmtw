@@ -67,6 +67,10 @@ impl Battery {
         sysfs_read_string(&self.0.join("manufacturer"))
     }
 
+    pub fn get_present(&self) -> Result<String, BmtwError> {
+        sysfs_read_string(&self.0.join("present"))
+    }
+
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
         sysfs_read_u8(&self.threshold_path()?)
     }

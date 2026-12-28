@@ -20,6 +20,14 @@ pub enum Cli {
         bat: Option<String>,
     },
 
+    Present {
+        #[arg(long, short)]
+        raw: bool,
+
+        #[arg(long, short)]
+        bat: String,
+    },
+
     Get {
         key: BatteryKey,
 
@@ -50,6 +58,24 @@ fn main() -> Result<(), BmtwError> {
 
     match cli {
         Cli::Load => load()?,
+        Cli::Present { raw, bat } => {
+            let battery = Battery::new(bat.clone())?;
+
+            let present = battery.get_present()?;
+
+            let present_text = {
+                if raw {
+                    present
+                } else {
+                    match present.as_str() {
+                        "1" => format!("Battery {bat} is present"),
+                        _ => format!("Battery {bat} is not present"),
+                    }
+                }
+            };
+
+            println!("{present_text}");
+        }
         Cli::Set { key, value, bat } => {
             let battery = bat.map_or_else(Battery::default_battery, Battery::new)?;
 
