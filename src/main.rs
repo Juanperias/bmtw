@@ -36,6 +36,7 @@ pub enum BatteryKey {
     Status,
     Tech,
     Manufacturer,
+    Serial,
 }
 
 fn main() -> Result<(), BmtwError> {
@@ -82,6 +83,9 @@ fn main() -> Result<(), BmtwError> {
                 }
                 BatteryKey::Manufacturer => {
                     println!("{}", battery.get_manufacturer()?);
+                }
+                BatteryKey::Serial => {
+                    println!("{}", battery.get_serial_number()?);
                 }
             }
         }

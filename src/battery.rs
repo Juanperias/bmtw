@@ -55,6 +55,10 @@ impl Battery {
         sysfs_read_string(&self.0.join("status"))
     }
 
+    pub fn get_serial_number(&self) -> Result<String, BmtwError> {
+        sysfs_read_string(&self.0.join("serial_number"))
+    }
+
     pub fn get_technology(&self) -> Result<String, BmtwError> {
         sysfs_read_string(&self.0.join("technology"))
     }
