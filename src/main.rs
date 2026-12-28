@@ -34,6 +34,7 @@ pub enum BatteryKey {
     Level,
     ModelName,
     Status,
+    Tech,
 }
 
 fn main() -> Result<(), BmtwError> {
@@ -74,6 +75,9 @@ fn main() -> Result<(), BmtwError> {
                 }
                 BatteryKey::Status => {
                     println!("{}", battery.get_status()?);
+                }
+                BatteryKey::Tech => {
+                    println!("{}", battery.get_technology()?);
                 }
             }
         }
