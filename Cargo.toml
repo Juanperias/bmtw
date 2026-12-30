@@ -2,6 +2,12 @@
 name = "bmtw"
 version = "0.1.0"
 edition = "2024"
+description = "Simple battery manager tool"
+license = "GPL-3.0"
+authors = [ "Juanperias" ]
+readme = "README.md"
+repository = "https://github.com/juanperias/bmtw"
+
 
 [dependencies]
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde"] }
