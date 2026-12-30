@@ -75,6 +75,22 @@ impl Battery {
         Ok(sysfs_read_string(&self.0.join("cycle_count"))?.parse()?)
     }
 
+    pub fn get_type(&self) -> Result<String, BmtwError> {
+        sysfs_read_string(&self.0.join("type"))
+    }
+
+    pub fn get_capacity_level(&self) -> Result<String, BmtwError> {
+        sysfs_read_string(&self.0.join("capacity_level"))
+    }
+
+    pub fn get_current_now(&self) -> Result<i64, BmtwError> {
+        Ok(sysfs_read_string(&self.0.join("current_now"))?.parse()?)
+    }
+
+    pub fn get_voltage_now(&self) -> Result<u64, BmtwError> {
+        Ok(sysfs_read_string(&self.0.join("voltage_now"))?.parse()?)
+    }
+
     pub fn get_charge_control_end_threshold(&self) -> Result<u8, BmtwError> {
         sysfs_read_u8(&self.0.join("charge_control_end_threshold"))
     }

@@ -46,6 +46,10 @@ pub enum BatteryKey {
     Manufacturer,
     Serial,
     CycleCount,
+    Type,
+    CapacityLevel,
+    CurrentNow,
+    VoltageNow,
 }
 
 fn main() -> Result<(), BmtwError> {
@@ -116,6 +120,18 @@ fn main() -> Result<(), BmtwError> {
                 }
                 BatteryKey::CycleCount => {
                     println!("{}", battery.get_cycle_count()?);
+                }
+                BatteryKey::Type => {
+                    println!("{}", battery.get_type()?);
+                }
+                BatteryKey::CapacityLevel => {
+                    println!("{}", battery.get_capacity_level()?);
+                }
+                BatteryKey::CurrentNow => {
+                    println!("{} uA", battery.get_current_now()?);
+                }
+                BatteryKey::VoltageNow => {
+                    println!("{} uV", battery.get_voltage_now()?);
                 }
             }
         }
